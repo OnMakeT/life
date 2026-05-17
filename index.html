@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>金钱课</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <!-- 背景图 -->
+  <div id="bg-image"></div>
+  <!-- 雾层 -->
+  <canvas id="fog-canvas"></canvas>
+  <!-- 飞鸟 -->
+  <canvas id="bird-canvas"></canvas>
+
+  <!-- ===== 太极入场 ===== -->
+  <div id="taiji-overlay">
+    <div id="taiji-wrapper">
+      <img id="taiji-img" src="img/fish.jpg" alt="太极">
+    </div>
+  </div>
+
+  <!-- ===== 主页面 ===== -->
+  <div id="main-page" class="hidden">
+    <!-- 场景区 -->
+    <div id="scene-area">
+      <!-- 龟甲 -->
+      <div id="shell-container">
+        <svg id="shell-svg" viewBox="0 0 240 300">
+          <defs>
+            <radialGradient id="shellGrad" cx="48%" cy="38%" r="58%">
+              <stop offset="0%" stop-color="#c4b393"/>
+              <stop offset="18%" stop-color="#a8946e"/>
+              <stop offset="42%" stop-color="#7a6650"/>
+              <stop offset="68%" stop-color="#4a3a28"/>
+              <stop offset="88%" stop-color="#201810"/>
+              <stop offset="100%" stop-color="#100c08"/>
+            </radialGradient>
+            <filter id="shellDrop" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.45"/>
+            </filter>
+            <filter id="shellTex" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="4" seed="3"/>
+              <feColorMatrix type="saturate" values="0"/>
+              <feBlend in="SourceGraphic" mode="soft-light"/>
+            </filter>
+          </defs>
+          <!-- 腹甲主体轮廓 -->
+          <path d="M120,10 Q148,13 175,24 Q204,36 220,58 Q234,82 236,110 Q235,138 228,162 Q218,190 200,214 Q180,238 155,260 Q136,276 120,284 Q104,276 85,260 Q60,238 40,214 Q22,190 12,162 Q5,138 4,110 Q6,82 20,58 Q36,36 65,24 Q92,13 120,10Z"
+                fill="url(#shellGrad)" stroke="#0d0805" stroke-width="2.5" filter="url(#shellDrop)"/>
+          <!-- 纹理叠加 -->
+          <path d="M120,10 Q148,13 175,24 Q204,36 220,58 Q234,82 236,110 Q235,138 228,162 Q218,190 200,214 Q180,238 155,260 Q136,276 120,284 Q104,276 85,260 Q60,238 40,214 Q22,190 12,162 Q5,138 4,110 Q6,82 20,58 Q36,36 65,24 Q92,13 120,10Z"
+                fill="none" filter="url(#shellTex)" opacity="0.5"/>
+          <!-- 边缘内侧淡色 -->
+          <path d="M120,14 Q145,17 168,27 Q194,38 210,58 Q224,82 226,110 Q225,136 218,160 Q210,188 194,210 Q176,232 154,254 Q136,270 120,278 Q104,270 86,254 Q64,232 46,210 Q30,188 22,160 Q15,136 14,110 Q16,82 30,58 Q46,38 72,27 Q95,17 120,14Z"
+                fill="none" stroke="#b8a88a" stroke-width="1" opacity="0.25"/>
+          <!-- 千里路 -->
+          <line x1="120" y1="14" x2="120" y2="280" stroke="#0d0805" stroke-width="2.8" opacity="0.8"/>
+          <line x1="119" y1="14" x2="119" y2="280" stroke="#a89878" stroke-width="0.5" opacity="0.2"/>
+          <!-- 缝线 - 六条横贯分隔 -->
+          <path d="M32,64 Q78,56 120,58 Q162,56 208,64" fill="none" stroke="#0d0805" stroke-width="1.8" opacity="0.7"/>
+          <path d="M24,115 Q72,108 120,110 Q168,108 216,115" fill="none" stroke="#0d0805" stroke-width="1.8" opacity="0.65"/>
+          <path d="M26,164 Q74,158 120,160 Q166,158 214,164" fill="none" stroke="#0d0805" stroke-width="1.8" opacity="0.65"/>
+          <path d="M38,210 Q82,204 120,206 Q158,204 202,210" fill="none" stroke="#0d0805" stroke-width="1.6" opacity="0.6"/>
+          <path d="M60,252 Q94,248 120,250 Q146,248 180,252" fill="none" stroke="#0d0805" stroke-width="1.4" opacity="0.5"/>
+          <!-- 生长纹 - 右侧盾板内同心弧 -->
+          <g fill="none" stroke="#2a1a10" stroke-width="0.7" opacity="0.3">
+            <path d="M120,58 Q145,54 170,57"/>
+            <path d="M120,110 Q148,106 176,110"/>
+            <path d="M176,110 Q194,112 206,114"/>
+            <path d="M120,160 Q148,156 172,158"/>
+            <path d="M172,158 Q190,160 204,162"/>
+            <path d="M120,206 Q142,203 160,204"/>
+            <path d="M160,204 Q176,206 188,208"/>
+            <path d="M120,250 Q136,248 150,250"/>
+          </g>
+          <!-- 生长纹 - 左侧镜像 -->
+          <g fill="none" stroke="#2a1a10" stroke-width="0.7" opacity="0.3">
+            <path d="M120,58 Q95,54 70,57"/>
+            <path d="M120,110 Q92,106 64,110"/>
+            <path d="M64,110 Q46,112 34,114"/>
+            <path d="M120,160 Q92,156 68,158"/>
+            <path d="M68,158 Q50,160 36,162"/>
+            <path d="M120,206 Q98,203 80,204"/>
+            <path d="M80,204 Q64,206 52,208"/>
+            <path d="M120,250 Q104,248 90,250"/>
+          </g>
+          <!-- 钻凿孔 -->
+          <g opacity="0.55">
+            <circle cx="170" cy="88" r="2.8" fill="#0d0805"/>
+            <circle cx="170" cy="88" r="4.2" fill="none" stroke="#1a0f05" stroke-width="0.7"/>
+            <circle cx="180" cy="140" r="3.2" fill="#0d0805"/>
+            <circle cx="180" cy="140" r="4.8" fill="none" stroke="#1a0f05" stroke-width="0.7"/>
+            <circle cx="174" cy="186" r="2.8" fill="#0d0805"/>
+            <circle cx="174" cy="186" r="4.2" fill="none" stroke="#1a0f05" stroke-width="0.7"/>
+            <circle cx="158" cy="234" r="2.5" fill="#0d0805"/>
+            <circle cx="158" cy="234" r="3.8" fill="none" stroke="#1a0f05" stroke-width="0.6"/>
+            <circle cx="70" cy="88" r="2.8" fill="#0d0805"/>
+            <circle cx="70" cy="88" r="4.2" fill="none" stroke="#1a0f05" stroke-width="0.7"/>
+            <circle cx="60" cy="140" r="3.2" fill="#0d0805"/>
+            <circle cx="60" cy="140" r="4.8" fill="none" stroke="#1a0f05" stroke-width="0.7"/>
+            <circle cx="66" cy="186" r="2.8" fill="#0d0805"/>
+            <circle cx="66" cy="186" r="4.2" fill="none" stroke="#1a0f05" stroke-width="0.7"/>
+            <circle cx="82" cy="234" r="2.5" fill="#0d0805"/>
+            <circle cx="82" cy="234" r="3.8" fill="none" stroke="#1a0f05" stroke-width="0.6"/>
+          </g>
+          <!-- 兆纹 - 从钻凿孔延伸的裂纹 -->
+          <g fill="none" stroke="#0d0805" stroke-width="1.5" opacity="0.65" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 右侧裂纹 -->
+            <path d="M163,83 L156,78 M156,78 L152,74 M156,78 L158,72 M156,78 L151,81 M152,74 L148,73"/>
+            <path d="M174,134 L166,126 M166,126 L163,121 M166,126 L169,120 M166,126 L160,128"/>
+            <path d="M168,181 L161,175 M161,175 L157,170 M161,175 L164,169 M161,175 L156,178 M157,170 L154,167"/>
+            <path d="M152,230 L146,224 M146,224 L143,220 M146,224 L149,219"/>
+            <!-- 左侧裂纹 -->
+            <path d="M77,83 L84,78 M84,78 L88,74 M84,78 L82,72 M84,78 L89,81 M88,74 L92,73"/>
+            <path d="M66,134 L74,126 M74,126 L77,121 M74,126 L71,120 M74,126 L80,128"/>
+            <path d="M72,181 L79,175 M79,175 L83,170 M79,175 L76,169 M79,175 L84,178 M83,170 L86,167"/>
+            <path d="M88,230 L94,224 M94,224 L97,220 M94,224 L91,219"/>
+          </g>
+          <!-- 斑驳色块 -->
+          <circle cx="95" cy="100" r="18" fill="#b8a888" opacity="0.06"/>
+          <circle cx="140" cy="210" r="22" fill="#a89878" opacity="0.05"/>
+          <circle cx="110" cy="268" r="14" fill="#988868" opacity="0.04"/>
+        </svg>
+      </div>
+
+      <!-- 铜币舞台 -->
+      <div id="coin-stage"></div>
+
+      <!-- 最终结果展示区 -->
+      <div id="final-display" class="hidden">
+        <div id="result-backdrop">
+          <div id="center-result">
+            <div id="center-hexagram">
+              <div id="center-hexagram-name"></div>
+              <div id="center-hexagram-desc"></div>
+              <div id="center-hexagram-lines"></div>
+              <div id="center-hexagram-trigrams"></div>
+            </div>
+            <div id="changed-hexagram" class="hidden">
+              <div id="changed-hexagram-name"></div>
+              <div id="changed-hexagram-desc"></div>
+              <div id="changed-hexagram-lines"></div>
+              <div id="changed-hexagram-trigrams"></div>
+            </div>
+          </div>
+          <div id="result-interpretation"></div>
+        </div>
+        <button id="btn-new-round-bottom" class="ink-btn">重 新 取 币</button>
+      </div>
+
+      <!-- 覆盖UI -->
+      <div id="overlay-ui"></div>
+    </div>
+
+    <!-- 结果面板 -->
+    <div id="results-panel">
+      <div class="panel-header">卦 象</div>
+      <div id="throw-history">
+        <div class="history-placeholder">静 候 天 机</div>
+      </div>
+      <button id="btn-new-round" class="ink-btn hidden">重 新 取 币</button>
+    </div>
+
+    <!-- 解读面板 -->
+    <div id="interpretation-panel" class="hidden">
+      <div class="panel-header">解 读</div>
+      <div id="interpretation-content"></div>
+    </div>
+  </div>
+
+  <script src="js/hexagram-data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

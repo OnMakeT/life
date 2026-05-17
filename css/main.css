@@ -1,0 +1,434 @@
+/* ===== 基础 ===== */
+:root {
+  --ink: #1a1a1a;
+  --ink-mid: #3a3a3a;
+  --ink-light: #777;
+  --paper: #f7f3ec;
+  --paper-dark: #e0d8c8;
+  --font-brush: 'Ma Shan Zheng', cursive;
+  --font-body: 'Noto Serif SC', serif;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  height: 100vh; width: 100vw;
+  overflow: hidden;
+  user-select: none; -webkit-user-select: none;
+  background: #3a3530;
+}
+
+.hidden { display: none !important; }
+
+/* ===== 背景图 ===== */
+#bg-image {
+  position: fixed; inset: 0; z-index: 0;
+  background: url(../img/background.jpg) center/cover no-repeat;
+  opacity: 0.88;
+}
+
+/* ===== 雾层 ===== */
+#fog-canvas {
+  position: fixed; inset: 0; z-index: 1;
+  pointer-events: none;
+}
+/* ===== 飞鸟 ===== */
+#bird-canvas {
+  position: fixed; inset: 0; z-index: 910;
+  pointer-events: none;
+}
+
+/* ===== 太极入场 ===== */
+#taiji-overlay {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(10,8,6,0.75);
+  z-index: 900; cursor: pointer;
+}
+
+#taiji-wrapper {
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(200,180,140,0.25), 0 0 160px rgba(200,180,140,0.1);
+  transition: transform 0.5s var(--ease);
+}
+#taiji-wrapper:hover {
+  transform: scale(1.08);
+}
+
+#taiji-img {
+  width: 110%; height: 110%;
+  object-fit: cover;
+  display: block;
+  margin: -5%;
+}
+
+/* ===== 主页面 ===== */
+#main-page {
+  position: fixed; inset: 0; display: flex;
+  z-index: 100;
+  animation: page-emerge 1.8s ease;
+}
+@keyframes page-emerge {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ===== 场景区 ===== */
+#scene-area {
+  flex: 1; position: relative; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ===== 龟甲 ===== */
+#shell-container {
+  position: absolute; top: 48%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px; z-index: 10;
+  cursor: default;
+  transition: transform 0.5s var(--ease), opacity 0.8s var(--ease), filter 0.5s var(--ease);
+}
+#shell-container.clickable { cursor: pointer; }
+#shell-container:hover {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+#shell-container.clickable:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+#shell-container.fading {
+  opacity: 0; transform: translate(-50%, -50%) scale(0.75);
+  pointer-events: none;
+}
+#shell-svg {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.35));
+  transition: filter 0.4s var(--ease);
+}
+#shell-container.clickable:hover #shell-svg {
+  filter: drop-shadow(0 12px 32px rgba(0,0,0,0.45));
+}
+
+/* 摇晃 - 分次摇动，每次有停顿 */
+#shell-container.shaking {
+  animation: shell-shake 1.4s ease-in-out;
+}
+@keyframes shell-shake {
+  /* 第1摇 */
+  0%     { transform: translate(-50%, -50%) rotate(0deg); }
+  6%     { transform: translate(calc(-50% + 6px), -48%) rotate(7deg); }
+  12%    { transform: translate(calc(-50% - 5px), -52%) rotate(-6deg); }
+  18%    { transform: translate(-50%, -50%) rotate(0deg); }
+  /* 停顿 */
+  30%    { transform: translate(-50%, -50%) rotate(0deg); }
+  /* 第2摇 */
+  36%    { transform: translate(calc(-50% - 5px), -48%) rotate(-6deg); }
+  42%    { transform: translate(calc(-50% + 5px), -52%) rotate(5deg); }
+  48%    { transform: translate(-50%, -50%) rotate(0deg); }
+  /* 停顿 */
+  60%    { transform: translate(-50%, -50%) rotate(0deg); }
+  /* 第3摇 */
+  66%    { transform: translate(calc(-50% + 4px), -49%) rotate(5deg); }
+  72%    { transform: translate(calc(-50% - 4px), -51%) rotate(-4deg); }
+  78%    { transform: translate(-50%, -50%) rotate(0deg); }
+  /* 第4摇 */
+  84%    { transform: translate(calc(-50% - 3px), -49%) rotate(-3deg); }
+  90%    { transform: translate(calc(-50% + 3px), -51%) rotate(3deg); }
+  96%    { transform: translate(-50%, -50%) rotate(0deg); }
+  100%   { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+/* ===== 铜币 ===== */
+#coin-stage {
+  position: absolute; inset: 0;
+  perspective: 800px; perspective-origin: 50% 45%;
+}
+
+.coin-card {
+  position: absolute;
+  width: 70px; height: 70px;
+  transform-style: preserve-3d;
+  cursor: pointer; z-index: 5;
+  transition: left 0.65s var(--ease), top 0.65s var(--ease),
+              opacity 0.5s var(--ease), transform 0.4s var(--ease);
+}
+.coin-card:hover {
+  transform: scale(1.15);
+  z-index: 25;
+}
+.coin-card.selected { pointer-events: none; z-index: 15; }
+.coin-card.hidden-coin { opacity: 0; pointer-events: none; }
+.coin-card.fading { opacity: 0; transition: opacity 0.8s var(--ease); }
+
+.coin-inner {
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease);
+}
+.coin-face, .coin-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.coin-face svg, .coin-back svg {
+  width: 100%; height: 100%; display: block;
+}
+.coin-back { transform: rotateY(180deg); }
+
+.coin-card.in-shell .coin-inner {
+  transform: scale(0.32);
+  transition: transform 0.5s var(--ease);
+}
+
+/* ===== 最终结果展示 ===== */
+#final-display {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+#result-backdrop {
+  background: rgba(8, 5, 2, 0.72);
+  border: 1px solid rgba(200, 180, 140, 0.12);
+  border-radius: 2px;
+  padding: 36px 28px 28px;
+  display: flex; align-items: flex-start; justify-content: center;
+  animation: backdrop-fade 1s var(--ease);
+}
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+#center-result {
+  display: flex; gap: 36px; align-items: flex-start;
+}
+#result-interpretation {
+  margin-top: 20px; padding-top: 14px;
+  border-top: 1px solid rgba(200,180,140,0.12);
+  font-size: 0.82rem; line-height: 1.9;
+  color: rgba(210,200,180,0.85);
+  max-width: 500px;
+  animation: backdrop-fade 1s var(--ease) 0.6s both;
+}
+#result-interpretation .gua-desc {
+  font-size: 0.8rem; margin-bottom: 10px;
+  padding: 8px 10px;
+  background: rgba(200,180,140,0.05);
+  border-left: 2px solid rgba(200,180,140,0.4);
+}
+#result-interpretation .gua-detail {
+  font-size: 0.78rem;
+  color: rgba(180,170,150,0.75);
+  line-height: 2;
+}
+#btn-new-round-bottom {
+  margin-top: 28px;
+  padding: 12px 32px;
+  font-family: var(--font-brush); font-size: 1.05rem;
+  letter-spacing: 0.5em;
+  background: rgba(180, 130, 60, 0.35);
+  border: 1px solid rgba(200, 160, 90, 0.55);
+  color: #f0e4c8;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.35s var(--ease);
+  animation: backdrop-fade 1s var(--ease) 0.5s both;
+}
+#btn-new-round-bottom:hover {
+  background: rgba(200, 150, 70, 0.55);
+  border-color: rgba(220, 180, 110, 0.75);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(200, 150, 80, 0.3);
+}
+#center-hexagram, #changed-hexagram {
+  text-align: center;
+  animation: center-emerge 0.8s var(--ease);
+}
+#changed-hexagram { animation-delay: 0.3s; }
+@keyframes center-emerge {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+#center-hexagram-name, #changed-hexagram-name {
+  font-family: var(--font-brush);
+  font-size: 2.2rem; letter-spacing: 0.5em;
+  color: #e0d8c8;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+#center-hexagram-desc, #changed-hexagram-desc {
+  font-family: var(--font-brush);
+  font-size: 1.3rem; letter-spacing: 0.4em;
+  color: rgba(200,190,170,0.75);
+  margin-bottom: 24px;
+}
+#center-hexagram-lines, #changed-hexagram-lines {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 7px; margin-bottom: 14px;
+}
+.trigram-gap { height: 12px; }
+.center-line {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 20px; position: relative;
+  animation: line-reveal 0.6s var(--ease) both;
+}
+.center-line svg {
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3));
+}
+/* 标记预留位 - 左侧绝对定位, 不影响爻线居中 */
+.center-line .mark-slot {
+  position: absolute; left: -24px;
+  width: 16px; height: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+/* 极阳极阴标记圆点 */
+.line-mark {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.line-mark.laoyang { background: #e8e0d0; box-shadow: 0 0 4px rgba(230,220,200,0.5); }
+.line-mark.laoyin  { background: #1a1208; box-shadow: 0 0 3px rgba(0,0,0,0.6); }
+
+@keyframes line-reveal {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+#center-hexagram-trigrams, #changed-hexagram-trigrams {
+  font-family: var(--font-brush); font-size: 0.95rem;
+  color: rgba(200,190,170,0.7);
+  letter-spacing: 0.3em;
+}
+
+/* ===== 覆盖UI (hints removed) ===== */
+#overlay-ui { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+
+/* ===== 结果面板 ===== */
+#results-panel {
+  width: 220px; min-width: 220px;
+  background: rgba(20,15,10,0.75);
+  border-left: 1px solid rgba(200,180,140,0.1);
+  display: flex; flex-direction: column;
+  align-items: center; padding: 24px 14px;
+  overflow-y: auto; z-index: 10;
+  transition: order 1s var(--ease), border 1s var(--ease);
+}
+#results-panel.move-left {
+  order: -1;
+  border-left: none;
+  border-right: 1px solid rgba(200,180,140,0.1);
+}
+
+.panel-header {
+  font-family: var(--font-brush);
+  font-size: 1.2rem; letter-spacing: 0.5em;
+  color: rgba(210,200,180,0.8);
+  margin-bottom: 14px; padding-bottom: 8px;
+  width: 100%; text-align: center;
+  border-bottom: 1px solid rgba(200,180,140,0.12);
+}
+
+#throw-history {
+  width: 100%; flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+.history-placeholder {
+  margin-top: 36px;
+  font-family: var(--font-brush);
+  color: rgba(180,170,150,0.4);
+  font-size: 0.85rem; letter-spacing: 0.3em;
+}
+
+.throw-entry {
+  display: flex; align-items: center; justify-content: center;
+  padding: 2px 6px; position: relative;
+  animation: entry-appear 0.35s var(--ease);
+}
+@keyframes entry-appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* throw-entry 中的标记预留位 */
+.throw-entry .mark-slot {
+  position: absolute; left: -6px;
+  width: 16px; height: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.throw-line {
+  display: flex; align-items: center;
+  font-size: 1.1rem; letter-spacing: 0.15em;
+}
+.line-yang { color: #e0d8c8; }
+.line-yin  { color: rgba(200,190,170,0.7); }
+
+.throw-line-svg { width: 72px; height: 10px; display: block; }
+
+/* mark-slot 通用 */
+.mark-slot {
+  width: 16px; height: 16px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ===== 解读面板 ===== */
+#interpretation-panel {
+  width: 270px; min-width: 270px;
+  background: rgba(20,15,10,0.75);
+  border-left: 1px solid rgba(200,180,140,0.1);
+  padding: 24px 20px; overflow-y: auto; z-index: 10;
+  animation: panel-reveal 0.8s var(--ease);
+  color: rgba(210,200,180,0.85);
+}
+@keyframes panel-reveal {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+#interpretation-content { font-size: 0.82rem; line-height: 1.9; }
+#interpretation-content .gua-name {
+  font-family: var(--font-brush); font-size: 1.8rem;
+  display: block; text-align: center;
+  margin-bottom: 12px; letter-spacing: 0.4em;
+  color: #e0d8c8;
+}
+#interpretation-content .gua-desc {
+  font-size: 0.8rem; margin-bottom: 14px;
+  padding: 10px 12px;
+  background: rgba(200,180,140,0.05);
+  border-left: 2px solid rgba(200,180,140,0.4);
+  line-height: 1.8;
+}
+#interpretation-content .gua-detail {
+  font-size: 0.78rem;
+  color: rgba(180,170,150,0.7);
+  line-height: 2;
+}
+
+/* ===== 按钮 ===== */
+.ink-btn {
+  margin-top: 12px;
+  padding: 8px 22px;
+  font-family: var(--font-brush); font-size: 0.9rem;
+  letter-spacing: 0.4em;
+  background: transparent;
+  border: 1px solid rgba(200,180,140,0.4);
+  color: rgba(210,200,180,0.8);
+  cursor: pointer;
+  transition: all 0.35s var(--ease);
+}
+.ink-btn:hover {
+  background: rgba(200,180,140,0.15);
+  color: #e0d8c8;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 900px) {
+  #main-page { flex-direction: column; }
+  #scene-area { height: 55vh; }
+  #results-panel { width: 100%; min-width: 0; height: auto; flex-direction: row; flex-wrap: wrap; padding: 12px; border-left: none; border-top: 1px solid rgba(200,180,140,0.1); }
+  #interpretation-panel { width: 100%; min-width: 0; border-left: none; border-top: 1px solid rgba(200,180,140,0.1); }
+}
